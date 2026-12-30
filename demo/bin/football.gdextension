@@ -6,6 +6,7 @@ reloadable = true
 [libraries]
 windows.debug.x86_64 = "res://bin/libfootball.windows.template_debug.x86_64.dll"
 windows.release.x86_64 = "res://bin/libfootball.windows.template_release.x86_64.dll"
+android.arm64 = "res://bin/libfootball.android.template_release.arm64.so"
 
 [dependencies]
 # Leave empty
