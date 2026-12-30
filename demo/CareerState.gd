@@ -1,4 +1,4 @@
-class_name CareerState
+class_name CareerStateMatchHelpers
 # League -> Array[Dictionary] of fixtures
 var league_fixtures: Dictionary = {}
 var current_week: int = 1
