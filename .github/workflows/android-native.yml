@@ -1,0 +1,48 @@
+name: Android ARM64 native extension
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - touchline27-development
+    paths:
+      - "SConstruct"
+      - "src/**"
+      - "Players_Database/**"
+      - "godot-cpp"
+      - "demo/bin/football.gdextension"
+      - ".github/workflows/android-native.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-android-arm64:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install SCons
+        run: python -m pip install --upgrade scons
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android NDK
+        run: |
+          sdkmanager "ndk;27.2.12479018"
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - name: Build native GDExtension
+        run: scons platform=android target=template_release arch=arm64 api_version=4.7 -j2
+      - name: Upload native library
+        uses: actions/upload-artifact@v4
+        with:
+          name: touchline27-android-arm64-native
+          path: demo/bin/libfootball.android.template_release.arm64.so
+          if-no-files-found: error
+          retention-days: 14
