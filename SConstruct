@@ -7,7 +7,7 @@ opts.Add(EnumVariable(
     "platform",
     "Target platform",
     "windows" if sys.platform in ["win32", "cygwin"] else sys.platform,
-    allowed_values=("win32", "windows", "linux", "darwin")
+    allowed_values=("win32", "windows", "linux", "darwin", "android")
 ))
 opts.Add(EnumVariable(
     "target",
@@ -16,6 +16,7 @@ opts.Add(EnumVariable(
     allowed_values=("template_debug", "template_release")
 ))
 opts.Add("api_version", "Godot API version", "4.7")
+opts.Add(EnumVariable("arch", "Target architecture", "x86_64", allowed_values=("x86_32", "x86_64", "arm32", "arm64", "rv64")))
 
 env = Environment(
     variables=opts,
@@ -58,7 +59,7 @@ else:
 
 target_path = (
     f"demo/bin/libfootball."
-    f"{env['platform']}.{env['target']}.x86_64{target_ext}"
+    f"{env['platform']}.{env['target']}.{env['arch']}{target_ext}"
 )
 
 library = env.SharedLibrary(
