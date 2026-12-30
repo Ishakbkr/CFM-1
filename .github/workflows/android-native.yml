@@ -66,6 +66,11 @@ jobs:
           scons platform=android target=template_release arch=arm64 api_version=4.7 ndk_version=28.1.13356709 -j2
           test -s demo/bin/libfootball.android.template_release.arm64.so
 
+      - name: Build Godot C++ extension for Linux editor validation
+        run: |
+          scons platform=linux target=template_debug arch=x86_64 api_version=4.7 -j2
+          test -s demo/bin/libfootball.linux.template_debug.x86_64.so
+
       - name: Download Godot 4.7.2 editor
         run: |
           curl -fL --retry 3 -o /tmp/godot-editor.zip \
