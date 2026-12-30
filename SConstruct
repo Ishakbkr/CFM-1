@@ -1,4 +1,3 @@
-
 import os
 import sys
 
@@ -18,10 +17,10 @@ opts.Add(EnumVariable(
 opts.Add("api_version", "Godot API version", "4.7")
 opts.Add(EnumVariable("arch", "Target architecture", "x86_64", allowed_values=("x86_32", "x86_64", "arm32", "arm64", "rv64")))
 
-env = Environment(
-    variables=opts,
-    tools=["mingw"]
-)
+# godot-cpp creates the platform-specific toolchain environment. The extension
+# must be built with that same environment; creating a second default
+# Environment() silently selects the host compiler (g++) for Android links.
+env = SConscript("godot-cpp/SConstruct", exports=["opts"])
 
 if env["platform"] == "win32":
     env["platform"] = "windows"
@@ -39,15 +38,7 @@ env.Append(CPPPATH=[
     "godot-cpp/include/godot_cpp"
 ])
 
-godot_cpp_env = SConscript("godot-cpp/SConstruct")
-# godot-cpp's SConstruct appends its static library File node to LIBS.
-# Keep that node so SCons can track the real build target and its dependency.
-godot_cpp_library = godot_cpp_env["LIBS"][-1]
-
-
 sources = Glob("src/*.cpp") + Glob("Players_Database/*.cpp")
-
-env.Append(LIBS=[godot_cpp_library])
 
 if env["platform"] == "windows":
     target_ext = ".dll"
@@ -66,8 +57,5 @@ library = env.SharedLibrary(
     target=target_path,
     source=sources
 )
-
-# The extension must not link until the godot-cpp static library is complete.
-Depends(library, godot_cpp_library)
 
 Default(library)
